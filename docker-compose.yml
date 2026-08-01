@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  guardianx:
+    build: .
+    container_name: guardianx
+    ports:
+      - "8443:8443"
+      - "8444:8444"
+    volumes:
+      - ./guardianx_data:/app/guardianx_data
+      - ./guardianx.db:/app/guardianx.db
+      - ./reports:/app/reports
+    environment:
+      - NO_COLOR=0
+      - LOG_LEVEL=INFO
+      - POSTGRES_ENABLED=true
+      - POSTGRES_DSN=postgresql://guardianx:guardianx@postgres:5432/guardianx
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: guardianx-postgres
+    environment:
+      POSTGRES_DB: guardianx
+      POSTGRES_USER: guardianx
+      POSTGRES_PASSWORD: guardianx
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: guardianx-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
